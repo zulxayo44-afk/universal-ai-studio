@@ -438,3 +438,14 @@ on conflict (id) do nothing;
 drop policy if exists "media own read" on storage.objects;
 create policy "media own read" on storage.objects for select
   using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ---------------------------------------------------------------------
+-- Explicit privileges (works even if "Grant API access to new tables
+-- automatically" was turned off when the project was created).
+-- Row Level Security above still decides which rows each user can touch.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on public.plans, public.pricing_rules to anon;
+grant all on all sequences in schema public to service_role, authenticated;
